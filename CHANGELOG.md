@@ -2,6 +2,25 @@
 
 本文件只记录当前仓库历史中可以由提交或现有代码核实的变更。应用版本仍以构建生成的 `BuildConfig.VERSION_NAME` 与 `BuildConfig.VERSION_CODE` 为准。
 
+## 1.1.11 — 2026-11-28
+
+- 内核同步上游 `Mishka` 分支：上游再次强制 rebase（`5581d693` → `5b571ffa`），fork 3 补丁按补丁序列重放、零冲突，`mihomo.version` → `v1.19.34+`
+  - 带入 2026-10-21 以来 17 个 Alpha 提交：Snell v6 支持、shadowsocks listener 多用户、tfo-go 适配 go1.26.9+、HTTP CONNECT 响应附带数据排水、SOCKS 域名长度溢出修复、TUN auto-route 规则修复、easytier 数据面 stall 修复；sing-tun 0.4.29 / utls 1.9.0-alpha / mieru 3.39 / easytier 随上游升级。
+- **订阅导入支持分享链接**：YAML 解析失败后经 `common/convert.ConvertsV2Ray` 兜底，接受明文或 base64 的 v2ray 分享链接订阅（vless / vmess / ss / ssr / trojan / hysteria / hysteria2 / hy2 / tuic / socks / anytls / mieru）；转换成最小配置（`PROXY` select 组，节点在前、DIRECT 兜底、`MATCH,PROXY` 规则，与国内直连开关兼容）并重写回 `config.yaml` 保证运行时子进程可读；空节点名补 `node-NN`、重名自动去重、组名撞名让位。导入页提示文案三语言同步更新。
+- **空配置拦截**：零代理 + 零 proxy-provider 的配置（如 sing-box JSON 会被 YAML 吞成空 RawConfig）导入期直接拒绝，不再产出空转内核。
+
+### 验证
+
+- mishka_core `go test -tags "cmfa mishka with_gvisor"` 全绿（新增 8 个测试：明文 / base64 / 空名 / 组名冲突 / 非分享链接拒绝 / 落盘重写 / 空配置拦截）；mihomo `config`、`common/convert` 包同 tags 全绿。
+- `:app:assembleDebug` 通过；产物 `libmihomo.so` 经 strings 验证 `--domestic-direct`、share-link fallback、空配置拦截与 `v1.19.34+` 版本注入齐全。
+- 本轮无 adb 设备连接，真机导入分享链接订阅待真机侧复核。
+
+## 1.1.10 — 2026-11-15
+
+- **WebDAV 快照自动同步**：订阅 / override / 偏好变更 30s 防抖推送快照，回前台检查远端版本并以恢复横幅提示（不自动恢复）；本地未同步变更推送时优先，代理组选择不触发上传；代理运行时 WebDAV 请求走 mixed-port（自身流量绕过 TUN，旁路由 fake-ip DNS 下直连无解）。
+- **VPN allow-bypass 默认关闭**：浏览器等应用为 WebRTC/STUN 绑定底层网络可借该开关逃逸全局 VPN 路由，改为严格 opt-in。
+- **修复**：CLI `settings.set` 白名单枚举去掉反射——release R8 会内联剥掉 `StorageKeys` const val，优化包白名单为空而 debug 正常。
+
 ## 1.1.9 — 2026-10-24
 
 - `merge origin/main`（30 个上游提交）+ 内核跟进上游 `Mishka` 分支
