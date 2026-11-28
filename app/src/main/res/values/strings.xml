@@ -217,7 +217,7 @@
     <string name="subscription_url_summary">Import from URL</string>
     <string name="subscription_qr">QR Code</string>
     <string name="subscription_qr_summary">Scan QR code to import</string>
-    <string name="subscription_url_hint">Only accepts mihomo config files (with proxies/rules)</string>
+    <string name="subscription_url_hint">Accepts mihomo configs or share-link subscriptions (vless://, vmess://, ss://, etc.)</string>
     <string name="subscription_name">Name</string>
     <string name="subscription_name_auto_placeholder">Leave blank to auto-name from subscription</string>
     <string name="subscription_default_name">Subscription</string>

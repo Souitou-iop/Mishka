@@ -138,8 +138,27 @@ func runFetchAndValid(
 	// age armor 加密的订阅保持加密落盘；UnmarshalRawConfig 内部用全局密钥（由
 	// mishkaSetAgeSecretKey 在 fetch 前设置）在内存中解密以校验，运行时再由 mihomo 解密。
 	rawCfg, err := config.UnmarshalRawConfig(raw)
+	var convertedBody []byte
 	if err != nil {
-		return nil, fmt.Errorf("unmarshal config: %w", err)
+		yamlErr := err
+		// 非 YAML 的 v2ray 分享链接订阅（明文/base64 行）走转换兜底；两个错误都保留，
+		// 纯 YAML 的语法错与「不像分享链接」各自可见，不给用户单一误导性原因。
+		rawCfg, convertedBody, err = tryShareLinkConfig(raw)
+		if err != nil {
+			return nil, fmt.Errorf("unmarshal config: %w; share-link fallback: %w", yamlErr, err)
+		}
+		// 落盘转换结果：这里读到的 config.yaml 就是运行时子进程要读的同一份文件，
+		// 不重写则导入校验通过、启动时 mihomo 对原始分享链接文本直接解析失败。
+		// 代价：age 加密 + 分享链接的组合（现实中不存在）会以明文 YAML 落盘。
+		if err := os.WriteFile(configPath, convertedBody, 0600); err != nil {
+			return nil, fmt.Errorf("write converted config: %w", err)
+		}
+	}
+
+	// 分享链接外的空配置（如 sing-box JSON 会被 yaml 静默吞成空 RawConfig）在此拦截，
+	// 否则 ParseRawConfig 全程绿灯、运行时变成一个纯 DIRECT 的空转内核。
+	if len(rawCfg.Proxy) == 0 && len(rawCfg.ProxyProvider) == 0 {
+		return nil, errors.New("config has no proxies and no proxy-providers")
 	}
 
 	patchProvidersPath(rawCfg, workDir)

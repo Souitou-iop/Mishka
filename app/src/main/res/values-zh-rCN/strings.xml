@@ -215,7 +215,7 @@
     <string name="subscription_url_summary">从 URL 导入</string>
     <string name="subscription_qr">二维码</string>
     <string name="subscription_qr_summary">扫描二维码导入</string>
-    <string name="subscription_url_hint">仅接受 mihomo 配置文件(包含代理/规则)</string>
+    <string name="subscription_url_hint">接受 mihomo 配置文件或分享链接订阅（vless://、vmess://、ss:// 等）</string>
     <string name="subscription_name">名称</string>
     <string name="subscription_name_auto_placeholder">留空时自动从订阅获取</string>
     <string name="subscription_default_name">订阅</string>

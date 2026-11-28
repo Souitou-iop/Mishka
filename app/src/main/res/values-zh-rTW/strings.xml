@@ -215,7 +215,7 @@
     <string name="subscription_url_summary">從 URL 匯入</string>
     <string name="subscription_qr">QR Code</string>
     <string name="subscription_qr_summary">掃描 QR Code 匯入</string>
-    <string name="subscription_url_hint">僅接受 mihomo 設定檔（包含代理／規則）</string>
+    <string name="subscription_url_hint">接受 mihomo 設定檔或分享連結訂閱（vless://、vmess://、ss:// 等）</string>
     <string name="subscription_name">名稱</string>
     <string name="subscription_name_auto_placeholder">留空時自動從訂閱取得</string>
     <string name="subscription_default_name">訂閱</string>
